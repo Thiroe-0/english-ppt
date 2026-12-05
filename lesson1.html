@@ -17,8 +17,8 @@ LAYOUT: 16:9 舞台按屏幕缩放，顶部标题，底部导航，地图随时�
 :root{--deep:#1f4e79;--mid:#3b78a8;--light:#8ec3d9;--sky:#a9d3e3;--mist:#eef1f4;--peach:#fde6d4;--peach2:#f7b98f;--ink:#163a5c;--ok:#2f8f6b;--soft:#5d7a93;color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--sky);overflow:hidden;font-family:"Jost","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink)}
-#wrap{position:fixed;inset:0;display:grid;place-items:center}
-#stage{width:1280px;height:720px;background:#fff;border-radius:22px;position:relative;overflow:hidden;box-shadow:0 18px 50px rgba(20,60,100,.25);transform-origin:center center;flex:none}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1194px;height:834px;background:#fff;border-radius:22px;position:relative;overflow:hidden;box-shadow:0 18px 50px rgba(20,60,100,.25);transform-origin:0 0}
 .blob{position:absolute;pointer-events:none;z-index:0}
 .dot{position:absolute;border-radius:50%;background:var(--deep);pointer-events:none;z-index:0}
 #top{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:14px;padding:0 28px;z-index:5}
@@ -352,8 +352,8 @@ function newHang(){let k;do{k=Math.floor(Math.random()*HANG.length)}while(S.hang
 document.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){S.i=Math.min(seq().length-1,S.i+1);render()}if(e.key==="ArrowLeft"){S.i=Math.max(0,S.i-1);render()}});
 
 /* ---------- SCALE ---------- */
-function fit(){const s=Math.min(innerWidth/1300,innerHeight/740);$("#stage").style.transform=`scale(${s})`}
-addEventListener("resize",fit);fit();render();
+function fit(){const W=1194,H=834,vw=document.documentElement.clientWidth,vh=window.innerHeight,s=Math.min(vw/(W+12),vh/(H+12)),st=$("#stage");st.style.transform=`scale(${s})`;st.style.left=((vw-W*s)/2)+"px";st.style.top=((vh-H*s)/2)+"px"}
+addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeout(fit,300));fit();render();
 }
 </script>
 </body>
