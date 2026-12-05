@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Space Explorer & London Detective · 互动英语家教 PPT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --twilight-deep: #1e1b4b;
+      --twilight-mid: #312e81;
+      --lavender-soft: #f5f3ff;
+      --ivory-bg: #fcfbf9;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at 15% 15%, #1e1b4b 0%, #0f172a 60%, #090d1a 100%);
+      color: #1e293b;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+    }
+
+    /* Slide container */
+    #slide-stage {
+      background: linear-gradient(145deg, #fdfcfe 0%, #f8f7fc 100%);
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    /* Custom subtle scrollbars for text panels in interact mode */
+    .soft-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .soft-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .soft-scroll::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.22);
+      border-radius: 9999px;
+    }
+
+    /* Disappearing text blank pill */
+    .cloze-blank {
+      display: inline-block;
+      min-width: 64px;
+      padding: 0 8px;
+      margin: 0 2px;
+      border-bottom: 2px dashed #6366f1;
+      background: rgba(99, 102, 241, 0.08);
+      color: transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      font-weight: 600;
+    }
+    .cloze-blank:hover {
+      background: rgba(99, 102, 241, 0.16);
+    }
+    .cloze-blank.revealed {
+      color: #4338ca;
+      background: #e0e7ff;
+      border-bottom-style: solid;
+    }
+
+    /* Flip card 3D */
+    .flip-card {
+      perspective: 900px;
+      cursor: pointer;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 14px;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Apple Pencil Canvas */
+    #draw-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 30;
+    }
+    #draw-canvas.mode-interact {
+      pointer-events: none;
+    }
+    #draw-canvas.mode-draw {
+      pointer-events: auto;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Subtle slide fade animation */
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-anim {
+      animation: slideIn 0.26s ease-out;
+    }
+
+    /* Writing lined blank */
+    .write-line {
+      display: inline-block;
+      border-bottom: 2px solid #94a3b8;
+      min-width: 110px;
+      margin: 0 4px;
+      text-align: center;
+      color: #4f46e5;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col p-2 sm:p-3 gap-2">
+
+  <!-- TOP FLOATING TOOLBAR -->
+  <header class="w-full max-w-[1440px] mx-auto flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-slate-900/80 backdrop-blur-md border border-white/10 text-white shadow-lg z-40 shrink-0">
+    <!-- Left: Drawer & Slide Title -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="btn-drawer" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center gap-1.5 text-sm font-medium" title="目录">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span class="hidden sm:inline">目录</span>
+      </button>
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="slide-counter" class="px-2.5 py-1 rounded-lg bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-bold tracking-wider shrink-0">1 / 13</span>
+        <h1 id="slide-header-title" class="text-sm sm:text-base font-semibold text-slate-100 truncate">破冰开场 · 今晚任务</h1>
+      </div>
+    </div>
+
+    <!-- Center: Mode Switcher & Apple Pencil Tools -->
+    <div class="flex items-center gap-2 flex-wrap justify-center">
+      <!-- Mode Toggle -->
+      <div class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-white/10">
+        <button id="mode-interact-btn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-indigo-500 text-white shadow">
+          <span>👆</span><span>互动模式</span>
+        </button>
+        <button id="mode-draw-btn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white">
+          <span>✏️</span><span>书写模式</span>
+        </button>
+      </div>
+
+      <!-- Drawing Tools (Active when in Draw Mode, dimmed in Interact Mode) -->
+      <div id="draw-tools" class="flex items-center gap-1.5 bg-slate-800/90 px-2.5 py-1 rounded-xl border border-white/10 transition-opacity duration-200 opacity-45 pointer-events-none">
+        <!-- Pen Colors -->
+        <button class="tool-color w-6 h-6 rounded-full border-2 border-white shadow-sm transition hover:scale-110" data-tool="pen" data-color="#1e293b" style="background:#1e293b" title="深墨黑"></button>
+        <button class="tool-color w-6 h-6 rounded-full border-2 border-transparent hover:scale-110 transition" data-tool="pen" data-color="#ef4444" style="background:#ef4444" title="批改红"></button>
+        <button class="tool-color w-6 h-6 rounded-full border-2 border-transparent hover:scale-110 transition" data-tool="pen" data-color="#2563eb" style="background:#2563eb" title="宝蓝"></button>
+        <button class="tool-color w-6 h-6 rounded-full border-2 border-transparent hover:scale-110 transition" data-tool="pen" data-color="#059669" style="background:#059669" title="翡翠绿"></button>
+
+        <div class="w-px h-5 bg-white/15 mx-0.5"></div>
+
+        <!-- Highlighters -->
+        <button class="tool-color px-2 py-1 rounded-lg text-xs font-bold border border-transparent hover:bg-white/10 transition flex items-center gap-1" data-tool="highlighter" data-color="rgba(250, 204, 21, 0.38)" title="黄色荧光笔">
+          <span class="w-3.5 h-3.5 rounded-sm bg-yellow-300/80 inline-block"></span>
+        </button>
+        <button class="tool-color px-2 py-1 rounded-lg text-xs font-bold border border-transparent hover:bg-white/10 transition flex items-center gap-1" data-tool="highlighter" data-color="rgba(244, 114, 182, 0.32)" title="粉色荧光笔">
+          <span class="w-3.5 h-3.5 rounded-sm bg-pink-400/80 inline-block"></span>
+        </button>
+
+        <div class="w-px h-5 bg-white/15 mx-0.5"></div>
+
+        <!-- Stroke Width -->
+        <button class="tool-size px-1.5 py-1 rounded-lg text-xs text-slate-300 hover:bg-white/10" data-size="2.2" title="细">细</button>
+        <button class="tool-size px-1.5 py-1 rounded-lg text-xs bg-white/20 text-white font-bold" data-size="4" title="中">中</button>
+        <button class="tool-size px-1.5 py-1 rounded-lg text-xs text-slate-300 hover:bg-white/10" data-size="7" title="粗">粗</button>
+
+        <div class="w-px h-5 bg-white/15 mx-0.5"></div>
+
+        <!-- Eraser / Undo / Clear -->
+        <button id="tool-eraser" class="px-2 py-1 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/15 transition" title="橡皮擦">橡皮</button>
+        <button id="tool-undo" class="px-2 py-1 rounded-lg text-xs font-medium text-slate-200 hover:bg-white/15 transition" title="撤销">撤销</button>
+        <button id="tool-clear" class="px-2 py-1 rounded-lg text-xs font-medium text-rose-300 hover:bg-rose-500/20 transition" title="清空本页笔迹">清空</button>
+      </div>
+    </div>
+
+    <!-- Right: Prev / Next Navigation -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-prev" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-30 active:scale-95 transition text-sm font-semibold">← 上一页</button>
+      <button id="btn-next" class="px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 disabled:opacity-30 active:scale-95 transition text-sm font-semibold">下一页 →</button>
+    </div>
+  </header>
+
+  <!-- MAIN 16:9 SLIDE STAGE -->
+  <main class="flex-1 w-full max-w-[1440px] mx-auto relative flex items-center justify-center min-h-0">
+    <div id="slide-stage" class="relative w-full h-full rounded-3xl overflow-hidden flex flex-col">
+      <!-- Dynamic Slide Content -->
+      <div id="slide-content" class="relative z-10 w-full h-full p-5 sm:p-7 flex flex-col min-h-0"></div>
+
+      <!-- Full-Slide Apple Pencil Annotation Canvas -->
+      <canvas id="draw-canvas" class="mode-interact"></canvas>
+
+      <!-- Subtle Mode Indicator Pill when in Draw Mode -->
+      <div id="draw-badge" class="hidden absolute bottom-3 right-4 z-40 px-3 py-1 rounded-full bg-indigo-600/90 text-white text-xs font-semibold shadow-md pointer-events-none flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+        Apple Pencil 书写中（切换回“互动模式”可点击按钮）
+      </div>
+    </div>
+  </main>
+
+  <!-- SLIDE OVERVIEW DRAWER -->
+  <div id="drawer-overlay" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex">
+    <div class="w-80 max-w-[85vw] h-full bg-slate-900 border-r border-white/10 text-white p-5 flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+        <div>
+          <h2 class="text-base font-bold text-indigo-200">课程导航目录</h2>
+          <p class="text-xs text-slate-400">点击任意页面快速跳转</p>
+        </div>
+        <button id="btn-close-drawer" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm">✕</button>
+      </div>
+      <div id="drawer-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1 soft-scroll"></div>
+    </div>
+    <div id="drawer-backdrop" class="flex-1"></div>
+  </div>
+
+  <!-- CUSTOM TOAST MESSAGE (No alert/confirm!) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900/95 text-white text-sm font-medium shadow-xl border border-white/10 opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. GLOBAL STATE & SLIDE METADATA
+     *************************************************************************/
+    const SLIDES_META = [
+      { title: "破冰开场 · 今晚任务", tag: "热身 10min" },
+      { title: "第一站 · 太空望远镜 (校内 P52-53)", tag: "校内课本" },
+      { title: "火星探秘 · 渐进消失背诵 (校内 P54)", tag: "互动背诵" },
+      { title: "第二站 · 伦敦迷路奇遇 (NCE L73)", tag: "新概念原文" },
+      { title: "语法侦探局 · 副词变身与避雷 (L73-74)", tag: "语法攻坚" },
+      { title: "课间小游戏 · 副词“你演我猜”抽签机", tag: "趣味互动" },
+      { title: "不规则动词过去式 · 极速翻牌挑战", tag: "必考翻牌" },
+      { title: "第三站 · 戏精配音剧场 (NCE L75)", tag: "角色扮演" },
+      { title: "时间穿越机 & -ed 发音分拣站 (L76)", tag: "语音&时间" },
+      { title: "第四站 · “抓老师错”反转听写 (玩法 B)", tag: "趣味验收" },
+      { title: "语境挖空听写卷 · Apple Pencil 专区 (玩法 A)", tag: "手写听写" },
+      { title: "应试实战 · 小升初易错排雷 5 题", tag: "应试提分" },
+      { title: "今日通关总结 & 成就徽章", tag: "完美收尾" }
+    ];
+
+    let currentSlide = 0;
+    let isDrawMode = false;
+
+    // Interactive state persisted across re-renders
+    const appState = {
+      p54Level: 1, // 1=full, 2=keywords hidden, 3=challenge
+      l73Level: 1,
+      l74ShowAnswers: false,
+      charadesIdx: 0,
+      charadesShowCn: true,
+      charadesTimer: 30,
+      charadesInterval: null,
+      verbFlipped: {},
+      verbMastered: {},
+      verbFilterUnmastered: false,
+      l75Mood: "点击右侧按钮抽取今晚配音风格 🎭",
+      edAnswers: {}, // word -> 't' | 'id'
+      bugRevealed: {}, // index -> true
+      dictationShowAns: false,
+      quizSelected: {}, // qIdx -> optIdx
+      achievements: { a1: false, a2: false, a3: false, a4: false }
+    };
+
+    /*************************************************************************
+     * 2. APPLE PENCIL CANVAS ANNOTATION ENGINE (Per-Slide Persistence)
+     *************************************************************************/
+    const canvas = document.getElementById('draw-canvas');
+    const ctx = canvas.getContext('2d');
+    const slideStage = document.getElementById('slide-stage');
+
+    // slideStrokes[slideIndex] = [ { tool, color, size, points: [{x, y, p}] } ]
+    const slideStrokes = {};
+    let currentStroke = null;
+    let isDrawing = false;
+
+    let activeTool = 'pen'; // 'pen' | 'highlighter' | 'eraser'
+    let activeColor = '#1e293b';
+    let activeSize = 4;
+
+    function resizeCanvas() {
+      const rect = slideStage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redrawCanvas();
+    }
+
+    function redrawCanvas() {
+      const rect = slideStage.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      const strokes = slideStrokes[currentSlide] || [];
+      for (const stroke of strokes) {
+        drawStrokeOnCtx(stroke, rect.width, rect.height);
+      }
+    }
+
+    function drawStrokeOnCtx(stroke, w, h) {
+      if (!stroke.points || stroke.points.length === 0) return;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (stroke.tool === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
+        ctx.lineWidth = stroke.size * 4.5;
+      } else if (stroke.tool === 'highlighter') {
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.strokeStyle = stroke.color;
+        ctx.lineWidth = stroke.size * 4.2;
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = stroke.color;
+        ctx.lineWidth = stroke.size;
+      }
+
+      const pts = stroke.points;
+      ctx.beginPath();
+      if (pts.length === 1) {
+        const x = pts[0].x * w;
+        const y = pts[0].y * h;
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 0.1, y + 0.1);
+      } else {
+        ctx.moveTo(pts[0].x * w, pts[0].y * h);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const xc = ((pts[i].x + pts[i + 1].x) / 2) * w;
+          const yc = ((pts[i].y + pts[i + 1].y) / 2) * h;
+          ctx.quadraticCurveTo(pts[i].x * w, pts[i].y * h, xc, yc);
+        }
+        const last = pts[pts.length - 1];
+        ctx.lineTo(last.x * w, last.y * h);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function getNormalizedPoint(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) / rect.width,
+        y: (e.clientY - rect.top) / rect.height,
+        p: e.pressure && e.pressure > 0 ? e.pressure : 0.5
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!isDrawMode) return;
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      isDrawing = true;
+      const pt = getNormalizedPoint(e);
+      // Slight pressure adjustment for Apple Pencil
+      const pressureBoost = e.pointerType === 'pen' ? (0.7 + pt.p * 0.6) : 1;
+      currentStroke = {
+        tool: activeTool,
+        color: activeColor,
+        size: activeSize * pressureBoost,
+        points: [pt]
+      };
+      if (!slideStrokes[currentSlide]) slideStrokes[currentSlide] = [];
+      slideStrokes[currentSlide].push(currentStroke);
+      redrawCanvas();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDrawMode || !isDrawing || !currentStroke) return;
+      e.preventDefault();
+      const pt = getNormalizedPoint(e);
+      currentStroke.points.push(pt);
+      redrawCanvas();
+    });
+
+    function endStroke(e) {
+      if (!isDrawing) return;
+      isDrawing = false;
+      currentStroke = null;
+      if (e && canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId);
+      }
+    }
+    canvas.addEventListener('pointerup', endStroke);
+    canvas.addEventListener('pointercancel', endStroke);
+
+    window.addEventListener('resize', resizeCanvas);
+
+    /*************************************************************************
+     * 3. TOOLBAR & MODE CONTROLS
+     *************************************************************************/
+    const modeInteractBtn = document.getElementById('mode-interact-btn');
+    const modeDrawBtn = document.getElementById('mode-draw-btn');
+    const drawTools = document.getElementById('draw-tools');
+    const drawBadge = document.getElementById('draw-badge');
+
+    function setDrawMode(enabled) {
+      isDrawMode = enabled;
+      if (enabled) {
+        modeDrawBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-indigo-500 text-white shadow";
+        modeInteractBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white";
+        canvas.classList.remove('mode-interact');
+        canvas.classList.add('mode-draw');
+        drawTools.classList.remove('opacity-45', 'pointer-events-none');
+        drawBadge.classList.remove('hidden');
+      } else {
+        modeInteractBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-indigo-500 text-white shadow";
+        modeDrawBtn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white";
+        canvas.classList.remove('mode-draw');
+        canvas.classList.add('mode-interact');
+        drawTools.classList.add('opacity-45', 'pointer-events-none');
+        drawBadge.classList.add('hidden');
+      }
+    }
+
+    modeInteractBtn.addEventListener('click', () => setDrawMode(false));
+    modeDrawBtn.addEventListener('click', () => setDrawMode(true));
+
+    // Color & Highlighter selection
+    document.querySelectorAll('.tool-color').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTool = btn.dataset.tool;
+        activeColor = btn.dataset.color;
+        document.querySelectorAll('.tool-color').forEach(b => b.classList.remove('border-white', 'ring-2', 'ring-indigo-400'));
+        document.getElementById('tool-eraser').classList.remove('bg-indigo-500', 'text-white');
+        btn.classList.add('border-white', 'ring-2', 'ring-indigo-400');
+      });
+    });
+
+    // Stroke size
+    document.querySelectorAll('.tool-size').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeSize = parseFloat(btn.dataset.size);
+        document.querySelectorAll('.tool-size').forEach(b => b.className = "tool-size px-1.5 py-1 rounded-lg text-xs text-slate-300 hover:bg-white/10");
+        btn.className = "tool-size px-1.5 py-1 rounded-lg text-xs bg-white/20 text-white font-bold";
+      });
+    });
+
+    // Eraser
+    document.getElementById('tool-eraser').addEventListener('click', () => {
+      activeTool = 'eraser';
+      document.querySelectorAll('.tool-color').forEach(b => b.classList.remove('border-white', 'ring-2', 'ring-indigo-400'));
+      document.getElementById('tool-eraser').classList.add('bg-indigo-500', 'text-white');
+    });
+
+    // Undo
+    document.getElementById('tool-undo').addEventListener('click', () => {
+      if (slideStrokes[currentSlide] && slideStrokes[currentSlide].length > 0) {
+        slideStrokes[currentSlide].pop();
+        redrawCanvas();
+      }
+    });
+
+    // Clear current slide
+    document.getElementById('tool-clear').addEventListener('click', () => {
+      slideStrokes[currentSlide] = [];
+      redrawCanvas();
+      showToast("已清空本页手写笔迹 ✨");
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('opacity-0'), 2000);
+    }
+
+    /*************************************************************************
+     * 4. SLIDE CONTENT RENDERERS (13 SLIDES)
+     *************************************************************************/
+    function renderSlide() {
+      const container = document.getElementById('slide-content');
+      document.getElementById('slide-counter').textContent = `${currentSlide + 1} / ${SLIDES_META.length}`;
+      document.getElementById('slide-header-title').textContent = SLIDES_META[currentSlide].title;
+      document.getElementById('btn-prev').disabled = currentSlide === 0;
+      document.getElementById('btn-next').disabled = currentSlide === SLIDES_META.length - 1;
+
+      container.innerHTML = `<div class="slide-anim w-full h-full flex flex-col min-h-0">${getSlideHTML(currentSlide)}</div>`;
+      bindSlideEvents(currentSlide);
+      redrawCanvas();
+      renderDrawer();
+    }
+
+    // Helper for disappearing text spans
+    function cloze(word, hint = "") {
+      return `<span class="cloze-blank" onclick="this.classList.toggle('revealed')" title="点击偷看">${word}</span>`;
+    }
+
+    function getSlideHTML(idx) {
+      switch (idx) {
+        /* ==================== SLIDE 1: 破冰开场 ==================== */
+        case 0:
+          return `
+            <div class="h-full flex flex-col justify-between gap-4">
+              <div class="relative rounded-3xl p-6 sm:p-7 bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 text-white overflow-hidden shadow-lg">
+                <div class="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-indigo-500/20 blur-2xl"></div>
+                <div class="absolute right-24 bottom-0 w-40 h-40 rounded-full bg-sky-400/15 blur-2xl"></div>
+                <div class="relative z-10 flex items-center justify-between gap-4">
+                  <div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-indigo-200 text-xs font-semibold mb-3">
+                      ✨ 90分钟轻松通关模式 · iPad 互动课堂
+                    </span>
+                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight mb-2">
+                      Tonight's Mission: <span class="text-sky-300">Space Explorer</span> & <span class="text-violet-300">London Detective</span>
+                    </h2>
+                    <p class="text-indigo-100/90 text-base sm:text-lg font-medium">
+                      不做枯燥背书机器，我们是通关队友！用最快、最好玩的方式搞定今天的内容。
+                    </p>
+                  </div>
+                  <div class="hidden md:flex text-6xl select-none drop-shadow">🪐</div>
+                </div>
+              </div>
+
+              <!-- 4 Mission Cards -->
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 flex-1 min-h-0">
+                <div onclick="goToSlide(1)" class="cursor-pointer group rounded-2xl p-4 bg-white border border-indigo-100 hover:border-indigo-400 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-2xl">🔭</span>
+                      <span class="text-xs font-bold text-indigo-500 bg-indigo-50 px-2 py-0.5 rounded-full">STAGE 01</span>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-lg group-hover:text-indigo-600 transition">太空探索</h3>
+                    <p class="text-xs text-slate-500 mt-1">校内课本 P52–P54<br>星球辨析 + 火星渐进背诵</p>
+                  </div>
+                  <div class="text-xs font-semibold text-indigo-600 mt-3">点击进入 →</div>
+                </div>
+
+                <div onclick="goToSlide(3)" class="cursor-pointer group rounded-2xl p-4 bg-white border border-violet-100 hover:border-violet-400 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-2xl">🇬🇧</span>
+                      <span class="text-xs font-bold text-violet-500 bg-violet-50 px-2 py-0.5 rounded-full">STAGE 02</span>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-lg group-hover:text-violet-600 transition">伦敦迷路奇遇</h3>
+                    <p class="text-xs text-slate-500 mt-1">新概念 L73–L74<br>副词变身 + 你演我猜 + 翻牌</p>
+                  </div>
+                  <div class="text-xs font-semibold text-violet-600 mt-3">点击进入 →</div>
+                </div>
+
+                <div onclick="goToSlide(7)" class="cursor-pointer group rounded-2xl p-4 bg-white border border-sky-100 hover:border-sky-400 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-2xl">👠</span>
+                      <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full">STAGE 03</span>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-lg group-hover:text-sky-600 transition">时尚吐槽剧场</h3>
+                    <p class="text-xs text-slate-500 mt-1">新概念 L75–L76<br>戏精配音 + 时间穿越 + 发音</p>
+                  </div>
+                  <div class="text-xs font-semibold text-sky-600 mt-3">点击进入 →</div>
+                </div>
+
+                <div onclick="goToSlide(9)" class="cursor-pointer group rounded-2xl p-4 bg-white border border-emerald-100 hover:border-emerald-400 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-2xl">🕵️‍♀️</span>
+                      <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">STAGE 04</span>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-lg group-hover:text-emerald-600 transition">终极趣味验收</h3>
+                    <p class="text-xs text-slate-500 mt-1">抓老师错 + 语境听写<br>小升初易错排雷 5 题</p>
+                  </div>
+                  <div class="text-xs font-semibold text-emerald-600 mt-3">点击进入 →</div>
+                </div>
+              </div>
+
+              <!-- Icebreaker Prompt -->
+              <div class="rounded-2xl px-5 py-3.5 bg-gradient-to-r from-sky-50 via-indigo-50 to-violet-50 border border-indigo-200/70 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                  <span class="text-2xl">🎧</span>
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-indigo-500">Warm-up Chat · 破冰小聊</div>
+                    <p class="text-sm sm:text-base font-semibold text-slate-800">
+                      If you could travel to <span class="text-indigo-600">Mars</span> or <span class="text-violet-600">London</span>, which one would you pick?
+                      <span class="text-xs font-normal text-slate-500 ml-2">(P.S. Ocean Eyes vibes ✨)</span>
+                    </p>
+                  </div>
+                </div>
+                <button onclick="goToSlide(1)" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow">出发 Go!</button>
+              </div>
+            </div>
+          `;
+
+        /* ==================== SLIDE 2: 校内 P52-53 ==================== */
+        case 1:
+          return `
+            <div class="h-full flex flex-col gap-3 min-h-0">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">校内课本 P52–P53</span>
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">🔭 太空望远镜：What can we see in the sky?</h2>
+                </div>
+                <span class="text-xs text-slate-400">💡 可开启“书写模式”直接在原文上圈画重点</span>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
+                <!-- Left: P52 Original Text -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-col min-h-0">
+                  <div class="text-xs font-bold text-indigo-500 uppercase tracking-wider mb-2.5 flex items-center justify-between">
+                    <span>📖 P52 A Let's talk · 教材原文</span>
+                    <span class="text-slate-400 font-normal">分角色朗读热身</span>
+                  </div>
+                  <div class="space-y-2.5 text-sm sm:text-[15px] leading-relaxed text-slate-700 overflow-y-auto soft-scroll pr-1">
+                    <p><strong class="text-indigo-700">Mr Liu:</strong> Hi, children. Let's talk about our <span class="bg-indigo-50 text-indigo-700 px-1 rounded font-semibold">planet Earth</span>. What can you see in the sky?</p>
+                    <p><strong class="text-sky-700">Mike:</strong> The sky is often blue <span class="bg-amber-50 text-amber-800 px-1 rounded font-semibold">in the daytime</span>. We can see <span class="underline decoration-indigo-300 decoration-2">the Sun</span> and clouds. We can also see birds and planes.</p>
+                    <p><strong class="text-violet-700">Amy:</strong> <span class="bg-amber-50 text-amber-800 px-1 rounded font-semibold">At night</span>, we can see <span class="underline decoration-indigo-300 decoration-2">the Moon</span> and the stars.</p>
+                    <p><strong class="text-indigo-700">Mr Liu:</strong> Very good. But what can we see from <span class="bg-indigo-50 text-indigo-700 px-1 rounded font-semibold">outer space</span>? Let's look at some photos from a <span class="bg-indigo-50 text-indigo-700 px-1 rounded font-semibold">space station</span>.</p>
+                    <p><strong class="text-emerald-700">Binbin:</strong> Wow! We can see mountains, oceans and clouds.</p>
+                    <p><strong class="text-rose-700">Chen Jie:</strong> There are large oceans on Earth. It <span class="bg-rose-50 text-rose-700 px-1 rounded font-semibold">looks like</span> a big blue marble.</p>
+                    <p><strong class="text-sky-700">Mike:</strong> It's so beautiful. I want to know more about our Mother Earth!</p>
+                  </div>
+                </div>
+
+                <!-- Right: P53 Text + Interactive Vocab Badges -->
+                <div class="lg:col-span-5 flex flex-col gap-3 min-h-0">
+                  <div class="bg-gradient-to-br from-indigo-50 to-sky-50 rounded-2xl p-4 border border-indigo-100">
+                    <div class="text-xs font-bold text-indigo-600 mb-1.5">🌍 P53 Let's learn · 地球自述</div>
+                    <p class="text-sm sm:text-[15px] leading-relaxed text-slate-700">
+                      Hi, I'm <strong>Earth</strong>. I'm a <strong>planet</strong>. I <span class="text-indigo-700 font-semibold">travel around</span> the Sun. <strong>Satellites</strong> travel around me. The Moon is my <strong>neighbour</strong>. It travels around me too. People can often see the Moon and the stars at night.
+                    </p>
+                  </div>
+
+                  <!-- Clickable Vocab Badges -->
+                  <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex-1 flex flex-col min-h-0">
+                    <div class="text-xs font-bold text-slate-500 mb-2">✨ 点击卡片查看核心辨析（应试必考）</div>
+                    <div class="grid grid-cols-2 gap-2 flex-1 overflow-y-auto soft-scroll">
+                      ${[
+                        { term: "planet 行星", tip: "绕恒星转、自己不发光（如 Earth, Mars）" },
+                        { term: "star 恒星", tip: "自己发光发热（如 the Sun 和夜空的星星）" },
+                        { term: "satellite 人造卫星", tip: "注意双写 l！复数 satellites" },
+                        { term: "in the daytime / at night", tip: "白天用 in the，夜晚用 at（固定搭配）" },
+                        { term: "looks like 像...", tip: "这里的 like 是介词“像”，不是动词“喜欢”！" },
+                        { term: "the Sun / Earth", tip: "Sun & Moon 前加 the；Earth & Mars 通常不加" }
+                      ].map((item, i) => `
+                        <button onclick="this.querySelector('.tip-box').classList.toggle('hidden')" class="text-left p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/70 transition">
+                          <div class="font-bold text-xs sm:text-sm text-indigo-700">${item.term}</div>
+                          <div class="tip-box hidden text-xs text-slate-600 mt-1 leading-snug">${item.tip}</div>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+        /* ==================== SLIDE 3: 校内 P54 渐进消失背诵 ==================== */
+        case 2:
+          return `
+            <div class="h-full flex flex-col gap-3 min-h-0">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full">校内课本 P54 B Let's talk</span>
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">🔴 火星探秘 · 渐进消失背诵挑战</h2>
+                </div>
+                <!-- Disappearing Level Controls -->
+                <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                  <button onclick="setP54Level(1)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${appState.p54Level===1 ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-white'}">Lv.1 满血原文</button>
+                  <button onclick="setP54Level(2)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${appState.p54Level===2 ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-white'}">Lv.2 遮住关键词</button>
+                  <button onclick="setP54Level(3)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${appState.p54Level===3 ? 'bg-indigo-600 text-white shadow' : 'text-slate-600 hover:bg-white'}">Lv.3 终极背诵</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
+                <!-- Dialogue Box -->
+                <div class="lg:col-span-8 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm overflow-y-auto soft-scroll space-y-2 text-sm sm:text-[15.5px] leading-relaxed">
+                  ${renderP54Text(appState.p54Level)}
+                </div>
+
+                <!-- Grammar Spotlight -->
+                <div class="lg:col-span-4 flex flex-col gap-3">
+                  <div class="bg-gradient-to-br from-rose-50 to-amber-50 rounded-2xl p-4 border border-rose-200/70">
+                    <div class="text-xs font-bold text-rose-600 uppercase mb-1.5">🔥 核心语法 1：some vs any</div>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                      <strong>肯定句</strong>用 <code class="px-1.5 py-0.5 bg-white rounded text-indigo-700 font-bold">some</code>，<br>
+                      <strong>疑问句 & 否定句</strong>变 <code class="px-1.5 py-0.5 bg-white rounded text-rose-600 font-bold">any</code>！
+                    </p>
+                    <div class="mt-2 text-xs bg-white/80 rounded-xl p-2.5 text-slate-600 space-y-1">
+                      <div>❓ Is there <strong>any</strong> water on Mars?</div>
+                      <div>❌ There aren't <strong>any</strong> living things.</div>
+                      <div class="text-indigo-600 font-semibold pt-1">🔗 联动新概念 L75：We don't have any.</div>
+                    </div>
+                  </div>
+
+                  <div class="bg-indigo-50/70 rounded-2xl p-4 border border-indigo-100">
+                    <div class="text-xs font-bold text-indigo-600 uppercase mb-1">✨ 核心语法 2：感叹句</div>
+                    <p class="text-sm text-slate-700">
+                      <strong class="text-indigo-700">How + 形容词!</strong><br>
+                      例：<em>How beautiful!</em>（多美啊！）
+                    </p>
+                  </div>
+
+                  <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 text-xs text-slate-500">
+                    💡 <strong>玩法提示：</strong> 切换到 Lv.2 后，如果卡壳了，直接<strong>点击虚线框</strong>就能偷看答案！
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+        /* ==================== SLIDE 4: NCE L73 伦敦迷路奇遇 ==================== */
+        case 3:
+          return `
+            <div class="h-full flex flex-col gap-3 min-h-0">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-bold text-violet-600 bg-violet-50 px-2.5 py-1 rounded-full">新概念一 Lesson 73</span>
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">🇬🇧 The way to King Street · 动作链背诵</h2>
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                  <button onclick="setL73Level(1)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${appState.l73Level===1 ? 'bg-violet-600 text-white shadow' : 'text-slate-600 hover:bg-white'}">Lv.1 原文</button>
+                  <button onclick="setL73Level(2)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${appState.l73Level===2 ? 'bg-violet-600 text-white shadow' : 'text-slate-600 hover:bg-white'}">Lv.2 遮住过去式</button>
+                  <button onclick="setL73Level(3)" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${appState.l73Level===3 ? 'bg-violet-600 text-white shadow' : 'text-slate-600 hover:bg-white'}">Lv.3 动作链提示</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
+                <!-- 6 Story Beats -->
+                <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto soft-scroll pr-1">
+                  ${renderL73Beats(appState.l73Level)}
+                </div>
+
+                <!-- Right Side: Friendly Note Tip + 4 "说" -->
+                <div class="lg:col-span-4 flex flex-col gap-3">
+                  <div class="bg-amber-50 rounded-2xl p-3.5 border border-amber-200">
+                    <div class="text-xs font-bold text-amber-700 mb-1">📝 笔记温柔纠错彩蛋</div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                      拿出某物是 <strong class="text-emerald-700">take out sth.</strong>（过去式 <code class="font-bold">took out</code>），小心别写成 <span class="line-through text-rose-500">talk out</span> 哦！
+                    </p>
+                  </div>
+
+                  <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex-1">
+                    <div class="text-xs font-bold text-violet-600 uppercase mb-2">🗣️ 四个“说”一句话分清</div>
+                    <div class="space-y-2 text-xs sm:text-sm">
+                      <div class="p-2 rounded-xl bg-slate-50"><strong class="text-indigo-700">say (said)</strong>：强调说话的<strong>内容</strong>（<em>say to oneself 暗想</em>）</div>
+                      <div class="p-2 rounded-xl bg-slate-50"><strong class="text-violet-700">speak (spoke)</strong>：讲某种<strong>语言</strong>（<em>speak German/English</em>）</div>
+                      <div class="p-2 rounded-xl bg-slate-50"><strong class="text-sky-700">tell (told)</strong>：<strong>告诉</strong>某人某事（<em>tell me the way</em>）</div>
+                      <div class="p-2 rounded-xl bg-slate-50"><strong class="text-emerald-700">talk (talked)</strong>：双方<strong>交谈</strong>（<em>talk with sb. about sth.</em>）</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+        /* ==================== SLIDE 5: 语法侦探局 L73-74 ==================== */
+        case 4:
+          return `
+            <div class="h-full flex flex-col gap-3 min-h-0">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">新概念一 L73–L74 语法</span>
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">🔍 语法侦探局：副词变身与超级避雷区</h2>
+                </div>
+                <button onclick="toggleL74Answers()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow">
+                  ${appState.l74ShowAnswers ? '🙈 隐藏练习答案' : '👀 显示练习答案'}
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
+                <!-- Left: Discovery Rules -->
+                <div class="lg:col-span-5 flex flex-col gap-2.5 overflow-y-auto soft-scroll">
+                  <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+                    <div class="text-xs font-bold text-indigo-600 mb-1">规则 1：一般形容词直接 + ly</div>
+                    <div class="flex flex-wrap gap-1.5 text-xs font-medium text-slate-700">
+                      <span class="px-2 py-1 bg-indigo-50 rounded-lg">slow → slowly</span>
+                      <span class="px-2 py-1 bg-indigo-50 rounded-lg">pleasant → pleasantly</span>
+                      <span class="px-2 py-1 bg-indigo-50 rounded-lg">warm → warmly</span>
+                      <span class="px-2 py-1 bg-indigo-50 rounded-lg">sudden → suddenly</span>
+                      <span class="px-2 py-1 bg-indigo-50 rounded-lg">careful → carefully</span>
+                    </div>
+                  </div>
+
+                  <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+                    <div class="text-xs font-bold text-violet-600 mb-1">规则 2：辅音 + y，改 y 为 i 加 ly</div>
+                    <div class="flex flex-wrap gap-1.5 text-xs font-medium text-slate-700">
+                      <span class="px-2 py-1 bg-violet-50 rounded-lg">thirsty → thirstily</span>
+                      <span class="px-2 py-1 bg-violet-50 rounded-lg">hurried → hurriedly</span>
+                      <span class="px-2 py-1 bg-violet-50 rounded-lg">lazy → lazily</span>
+                    </div>
+                  </div>
+
+                  <div class="bg-rose-50 rounded-2xl p-3.5 border border-rose-200">
+                    <div class="text-xs font-bold text-rose-600 mb-1">⚠️ 超级避雷区：同形词（不能乱加 ly！）</div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                      <strong>fast / late / hard</strong> 既是形容词也是副词！<br>
+                      ❌ <em>work hardly</em>（错！<strong>hardly</strong> = 几乎不）<br>
+                      ✅ <em>work very hard</em>（努力工作）<br>
+                      💡 <strong>lately</strong> = 最近地（不是“迟到地”）
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Right: L74 Original Sentences + Written Exercises -->
+                <div class="lg:col-span-7 flex flex-col gap-3 min-h-0">
+                  <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 text-xs sm:text-sm grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-700">
+                    <div>101. He shaved <strong class="text-indigo-600">hurriedly</strong> and cut himself <strong class="text-indigo-600">badly</strong>.</div>
+                    <div>102. He took a cake and ate it <strong class="text-indigo-600">quickly</strong>.</div>
+                    <div>103. I gave him water and he drank it <strong class="text-indigo-600">thirstily</strong>.</div>
+                    <div>104. I met her and she greeted me <strong class="text-indigo-600">warmly</strong>.</div>
+                    <div>105. The bus went <strong class="text-indigo-600">slowly</strong> and arrived <strong class="text-rose-600">late</strong>.</div>
+                    <div>106. They worked very <strong class="text-rose-600">hard</strong> this morning.</div>
+                    <div>107. We enjoyed ourselves <strong class="text-indigo-600">very much</strong>.</div>
+                    <div>108. He swam <strong class="text-indigo-600">very well</strong> this afternoon.</div>
+                  </div>
+
+                  <!-- L74 Written Exercises for Apple Pencil -->
+                  <div class="bg-white rounded-2xl p-4 border-2 border-dashed border-indigo-200 flex-1 flex flex-col justify-center">
+                    <div class="text-xs font-bold text-indigo-600 mb-2">✏️ L74 随堂手写练习（开启书写模式直接填！）</div>
+                    <div class="space-y-2.5 text-sm sm:text-base text-slate-800">
+                      <div>1. He read the phrase <span class="write-line">${appState.l74ShowAnswers ? 'slowly' : ''}</span>. (slow)</div>
+                      <div>2. He worked <span class="write-line">${appState.l74ShowAnswers ? 'lazily' : ''}</span>. (lazy)</div>
+                      <div>3. He cut himself <span class="write-line">${appState.l74ShowAnswers ? 'badly' : ''}</span>. (bad)</div>
+                      <div>4. He worked <span class="write-line">${appState.l74ShowAnswers ? 'carefully' : ''}</span>. (careful)</div>
+                      <div>5. The door opened <span class="write-line">${appState.l74ShowAnswers ? 'suddenly' : ''}</span>. (sudden)</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+        /* ==================== SLIDE 6: 课间小游戏 副词你演我猜 ==================== */
+        case 5: {
+          const card = CHARADES_CARDS[appState.charadesIdx];
+          return `
+            <div class="h-full flex flex-col items-center justify-between gap-4 py-1">
+              <div class="text-center">
+                <span class="text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full">L74 课间轻松一下 · 5分钟小游戏</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1.5">🎭 副词“你演我猜”抽签机</h2>
+                <p class="text-sm text-slate-500 mt-0.5">我们轮流抽卡演动作，对方猜出完整的“动词 + 副词”英文词组！</p>
+              </div>
+
+              <!-- Big Interactive Card -->
+              <div class="w-full max-w-2xl bg-gradient-to-br from-indigo-900 via-violet-900 to-slate-900 text-white rounded-3xl p-8 shadow-xl flex flex-col items-center justify-center text-center relative overflow-hidden">
+                <div class="text-6xl mb-4">${card.emoji}</div>
+                <div class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-sky-200">${card.en}</div>
+                <div class="mt-3 text-lg text-indigo-200 font-medium ${appState.charadesShowCn ? '' : 'blur-md select-none'} transition">
+                  ${card.cn}
+                </div>
+                <div class="mt-5 flex items-center gap-3">
+                  <span class="px-3 py-1 rounded-full bg-white/10 text-xs font-bold text-amber-300">⏱️ 倒计时：${appState.charadesTimer}s</span>
+                </div>
+              </div>
+
+              <!-- Controls -->
+              <div class="flex flex-wrap items-center justify-center gap-3">
+                <button onclick="drawCharadesCard()" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-base shadow-lg transition">
+                  🎰 随机抽取下一张
+                </button>
+                <button onclick="toggleCharadesCn()" class="px-4 py-3 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-sm shadow-sm transition">
+                  ${appState.charadesShowCn ? '🙈 隐藏中文提示' : '👀 显示中文提示'}
+                </button>
+                <button onclick="startCharadesTimer()" class="px-4 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-white font-bold text-sm shadow-sm transition">
+                  ⏱️ 开始 30 秒计时
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        /* ==================== SLIDE 7: 不规则动词过去式 翻牌挑战 ==================== */
+        case 6: {
+          const verbsToShow = appState.verbFilterUnmastered
+            ? IRREGULAR_VERBS.filter(v => !appState.verbMastered[v.base])
+            : IRREGULAR_VERBS;
+          return `
+            <div class="h-full flex flex-col gap-3 min-h-0">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">L73–L75 必考 18 个不规则动词</span>
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">⚡ 极速翻牌挑战（点击卡片看过去式）</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="toggleVerbFilter()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${appState.verbFilterUnmastered ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-600 border-slate-200'}">
+                    ${appState.verbFilterUnmastered ? '显示全部 18 个' : '只看未掌握'}
+                  </button>
+                  <button onclick="resetVerbs()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">全部翻回</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 flex-1 min-h-0 overflow-y-auto soft-scroll p-0.5">
+                ${verbsToShow.map(v => {
+                  const flipped = !!appState.verbFlipped[v.base];
+                  const mastered = !!appState.verbMastered[v.base];
+                  return `
+                    <div class="flip-card h-24 sm:h-28 ${flipped ? 'flipped' : ''}" onclick="flipVerb('${v.base}')">
+                      <div class="flip-card-inner">
+                        <!-- Front -->
+                        <div class="flip-face bg-white border-2 ${mastered ? 'border-emerald-300 bg-emerald-50/40' : 'border-indigo-100'} shadow-sm flex flex-col items-center justify-center p-2">
+                          <span class="text-lg sm:text-xl font-extrabold text-slate-800">${v.base}</span>
+                          <span class="text-xs text-slate-400 mt-1">${v.cn}</span>
+                          ${mastered ? '<span class="absolute top-1.5 right-2 text-xs">✅</span>' : ''}
+                        </div>
+                        <!-- Back -->
+                        <div class="flip-face flip-back bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md flex flex-col items-center justify-center p-2">
+                          <span class="text-xs text-indigo-200">${v.base} →</span>
+                          <span class="text-lg sm:text-xl font-extrabold tracking-wide">${v.past}</span>
+                          <button onclick="event.stopPropagation(); markVerbMastered('${v.base}')" class="mt-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold ${mastered ? 'bg-emerald-400 text-slate-900' : 'bg-white/20 hover:bg-white/30 text-white'}">
+                            ${mastered ? '已掌握 ✓' : '标记掌握'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        /* ==================== SLIDE 8: NCE L75 戏精配音剧场 ==================== */
+        case 7:
+          return `
+            <div class="h-full flex flex-col gap-3 min-h-0">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-bold text-pink-600 bg-pink-50 px-2.5 py-1 rounded-full">新概念一 Lesson 75</span>
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">👠 Uncomfortable shoes · 戏精配音剧场</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">${appState.l75Mood}</span>
+                  <button onclick="pickL75Mood()" class="px-3.5 py-1.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-xs font-bold shadow">🎲 抽取配音情绪</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
+                <!-- Script -->
+                <div class="lg:col-span-8 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm overflow-y-auto soft-scroll space-y-2 text-sm leading-relaxed">
+                  ${L75_SCRIPT.map(line => `
+                    <div class="flex items-start gap-2.5">
+                      <span class="shrink-0 px-2 py-0.5 rounded-lg text-[11px] font-bold mt-0.5 ${line.role === 'LADY' ? 'bg-pink-100 text-pink-700' : 'bg-indigo-100 text-indigo-700'}">
+                        ${line.role === 'LADY' ? '👑 贵妇' : '🕶️ 售货员'}
+                      </span>
+                      <p class="text-slate-700">${line.text}</p>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <!-- Grammar Side-box -->
+                <div class="lg:col-span-4 flex flex-col gap-2.5 overflow-y-auto soft-scroll">
+                  <div class="bg-indigo-50/80 rounded-2xl p-3.5 border border-indigo-100">
+                    <div class="text-xs font-bold text-indigo-700 mb-1">🎯 主谓一致必考坑</div>
+                    <p class="text-xs sm:text-sm text-slate-700">
+                      <strong>a pair of + 复数名词</strong> 作主语，看 <code class="bg-white px-1 rounded font-bold text-rose-600">pair</code>（单数）！<br>
+                      ✅ A pair of shoes <strong>is</strong> on the floor.
+                    </p>
+                  </div>
+
+                  <div class="bg-pink-50/70 rounded-2xl p-3.5 border border-pink-100">
+                    <div class="text-xs font-bold text-pink-700 mb-1">✨ 流行与过时</div>
+                    <p class="text-xs sm:text-sm text-slate-700 space-y-1">
+                      <div>👍 <strong>be in fashion</strong> = be fashionable</div>
+                      <div>👎 <strong>be out of fashion</strong> = be unfashionable</div>
+                    </p>
+                  </div>
+
+                  <div class="bg-white rounded-2xl p-3.5 border border-slate-200">
+                    <div class="text-xs font-bold text-slate-600 mb-1">🔄 否定前缀 un-</div>
+                    <div class="text-xs text-slate-600 space-y-1">
+                      <div>comfortable → <strong>un</strong>comfortable</div>
+                      <div>happy → <strong>un</strong>happy &nbsp;|&nbsp; lucky → <strong>un</strong>lucky</div>
+                      <div>healthy → <strong>un</strong>healthy</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+        /* ==================== SLIDE 9: NCE L76 时间穿越机 & -ed 发音 ==================== */
+        case 8:
+          return `
+            <div class="h-full flex flex-col gap-3 min-h-0">
+              <div>
+                <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-full">新概念一 Lesson 76</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">⏳ 时间穿越机 & -ed 发音分拣站</h2>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
+                <!-- Left: Time Expressions -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col gap-3 overflow-y-auto soft-scroll">
+                  <div>
+                    <div class="text-xs font-bold text-indigo-600 uppercase mb-1.5">📅 过去时时间轴</div>
+                    <div class="grid grid-cols-3 gap-1.5 text-xs text-center">
+                      <div class="p-2 rounded-xl bg-slate-50 font-semibold">this week<br>this month<br>this year</div>
+                      <div class="p-2 rounded-xl bg-indigo-50 text-indigo-700 font-bold">last week<br>last month<br>last year</div>
+                      <div class="p-2 rounded-xl bg-violet-50 text-violet-700 font-bold">the week before last<br>the month before last<br>the year before last</div>
+                    </div>
+                  </div>
+                  <div class="bg-amber-50/80 rounded-xl p-3 border border-amber-200/70">
+                    <div class="text-xs font-bold text-amber-700 mb-1">⏰ 时间段 + ago（必用过去时！）</div>
+                    <div class="grid grid-cols-2 gap-1 text-xs text-slate-700">
+                      <div>• a minute / an hour ago</div>
+                      <div>• two minutes / five hours ago</div>
+                      <div>• a day / a week ago</div>
+                      <div>• three days / two weeks ago</div>
+                      <div>• a month / a year ago</div>
+                      <div>• four months / six years ago</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right: Interactive -ed Sorter -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col min-h-0">
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="text-xs font-bold text-sky-700">🔊 点击测试每个词尾 -ed 的发音（清辅音读 /t/，t/d 后读 /ɪd/）</div>
+                    <button onclick="resetEdSorter()" class="text-xs text-slate-400 hover:text-indigo-600">重置</button>
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto soft-scroll pr-1">
+                    ${L76_ED_VERBS.map(item => {
+                      const picked = appState.edAnswers[item.w];
+                      const isCorrect = picked === item.ans;
+                      return `
+                        <div class="p-2.5 rounded-xl border ${picked ? (isCorrect ? 'bg-emerald-50 border-emerald-300' : 'bg-rose-50 border-rose-300') : 'bg-slate-50 border-slate-200'} flex flex-col items-center gap-1.5">
+                          <span class="font-bold text-sm text-slate-800">${item.w}</span>
+                          <div class="flex gap-1.5">
+                            <button onclick="pickEd('${item.w}', 't')" class="px-2.5 py-0.5 rounded-lg text-xs font-bold border ${picked==='t' ? (isCorrect ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-rose-500 text-white border-rose-500') : 'bg-white text-slate-600 hover:bg-indigo-50'}">/t/</button>
+                            <button onclick="pickEd('${item.w}', 'id')" class="px-2.5 py-0.5 rounded-lg text-xs font-bold border ${picked==='id' ? (isCorrect ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-rose-500 text-white border-rose-500') : 'bg-white text-slate-600 hover:bg-indigo-50'}">/ɪd/</button>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+        /* ==================== SLIDE 10: 抓老师错反转听写 ==================== */
+        case 9:
+          return `
+            <div class="h-full flex flex-col gap-4 min-h-0">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full">趣味听写 · 玩法 B</span>
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">🕵️‍♀️ 抓老师错！帮我揪出 4 个拼写 Bug</h2>
+                  <p class="text-xs sm:text-sm text-slate-500">每揪出一个错别字，抵消一个罚写！先用 Apple Pencil 圈出错处，再点击卡片揭晓答案。</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 flex-1 min-h-0">
+                ${BUG_WORDS.map((item, i) => {
+                  const rev = !!appState.bugRevealed[i];
+                  return `
+                    <div onclick="revealBug(${i})" class="cursor-pointer rounded-2xl p-5 border-2 transition flex flex-col items-center justify-center text-center shadow-sm ${rev ? (item.isBug ? 'bg-rose-50 border-rose-300' : 'bg-emerald-50 border-emerald-300') : 'bg-white border-slate-200 hover:border-indigo-300'}">
+                      <span class="text-xs font-bold text-slate-400 mb-2">WORD 0${i + 1}</span>
+                      <div class="font-display text-2xl sm:text-3xl font-extrabold ${rev && item.isBug ? 'line-through text-rose-500' : 'text-slate-800'}">${item.shown}</div>
+                      ${rev ? `
+                        <div class="mt-3 px-3 py-1 rounded-xl text-sm font-bold ${item.isBug ? 'bg-white text-emerald-700 border border-emerald-200' : 'bg-emerald-500 text-white'}">
+                          ${item.isBug ? `❌ 抓到了！正确：${item.correct}` : '✅ 拼写完全正确！'}
+                        </div>
+                      ` : `<div class="mt-3 text-xs text-slate-400">点击揭晓</div>`}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+
+        /* ==================== SLIDE 11: 语境挖空听写卷 (Apple Pencil 专区) ==================== */
+        case 10:
+          return `
+            <div class="h-full flex flex-col gap-3 min-h-0">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">趣味听写 · 玩法 A</span>
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">✏️ 语境挖空听写卷（Apple Pencil 手写专区）</h2>
+                </div>
+                <button onclick="toggleDictationAns()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow">
+                  ${appState.dictationShowAns ? '🙈 隐藏参考答案' : '🔍 显示参考答案'}
+                </button>
+              </div>
+
+              <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-indigo-100 shadow-sm flex-1 flex flex-col justify-between text-base sm:text-lg leading-loose text-slate-800 overflow-y-auto soft-scroll">
+                <div>1. Earth is a <span class="write-line">${appState.dictationShowAns ? 'planet' : ''}</span> <span class="text-xs text-slate-400">(行星)</span>. It <span class="write-line">${appState.dictationShowAns ? 'travels around' : ''}</span> <span class="text-xs text-slate-400">(绕……转)</span> the Sun.</div>
+                <div>2. Is there <span class="write-line">${appState.dictationShowAns ? 'any' : ''}</span> <span class="text-xs text-slate-400">(任何)</span> water on Mars? Yes, there is <span class="write-line">${appState.dictationShowAns ? 'soil' : ''}</span> <span class="text-xs text-slate-400">(土壤)</span> too.</div>
+                <div>3. Last week Mrs. Mills <span class="write-line">${appState.dictationShowAns ? 'went' : ''}</span> <span class="text-xs text-slate-400">(去)</span> to London and <span class="write-line min-w-[160px]">${appState.dictationShowAns ? 'lost her way' : ''}</span> <span class="text-xs text-slate-400">(迷路了)</span>.</div>
+                <div>4. He opened the book, <span class="write-line">${appState.dictationShowAns ? 'found' : ''}</span> <span class="text-xs text-slate-400">(找到)</span> a phrase and read it <span class="write-line">${appState.dictationShowAns ? 'slowly' : ''}</span> <span class="text-xs text-slate-400">(慢慢地)</span>.</div>
+                <div>5. I <span class="write-line">${appState.dictationShowAns ? 'gave' : ''}</span> <span class="text-xs text-slate-400">(给)</span> him a glass of water and he <span class="write-line">${appState.dictationShowAns ? 'drank' : ''}</span> <span class="text-xs text-slate-400">(喝)</span> it <span class="write-line">${appState.dictationShowAns ? 'thirstily' : ''}</span> <span class="text-xs text-slate-400">(口渴地)</span>.</div>
+                <div>6. My sister <span class="write-line">${appState.dictationShowAns ? 'bought' : ''}</span> <span class="text-xs text-slate-400">(买)</span> this pair of shoes a month <span class="write-line">${appState.dictationShowAns ? 'ago' : ''}</span> <span class="text-xs text-slate-400">(以前)</span>.</div>
+                <div>7. These shoes are <span class="write-line">${appState.dictationShowAns ? 'in fashion' : ''}</span> <span class="text-xs text-slate-400">(流行)</span> now, but they look very <span class="write-line min-w-[150px]">${appState.dictationShowAns ? 'uncomfortable' : ''}</span> <span class="text-xs text-slate-400">(不舒服的)</span>.</div>
+              </div>
+            </div>
+          `;
+
+        /* ==================== SLIDE 12: 小升初易错排雷 5 题 ==================== */
+        case 11:
+          return `
+            <div class="h-full flex flex-col gap-3 min-h-0">
+              <div>
+                <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">应试实战 · 精准提分</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">💣 小升初易错排雷 5 题（点击选项即时批改）</h2>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
+                <div class="lg:col-span-9 space-y-2.5 overflow-y-auto soft-scroll pr-1">
+                  ${QUIZ_QUESTIONS.map((q, qi) => {
+                    const sel = appState.quizSelected[qi];
+                    const answered = sel !== undefined;
+                    return `
+                      <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+                        <div class="font-bold text-sm sm:text-[15px] text-slate-800 mb-2">${qi + 1}. ${q.q}</div>
+                        <div class="flex flex-wrap gap-2">
+                          ${q.opts.map((opt, oi) => {
+                            let cls = "bg-slate-50 border-slate-200 text-slate-700 hover:bg-indigo-50";
+                            if (answered) {
+                              if (oi === q.ans) cls = "bg-emerald-500 border-emerald-500 text-white font-bold";
+                              else if (oi === sel) cls = "bg-rose-500 border-rose-500 text-white";
+                            }
+                            return `<button onclick="selectQuiz(${qi}, ${oi})" class="px-3 py-1 rounded-xl text-xs sm:text-sm border transition ${cls}">${opt}</button>`;
+                          }).join('')}
+                        </div>
+                        ${answered ? `<div class="mt-2 text-xs font-semibold ${sel === q.ans ? 'text-emerald-600' : 'text-rose-600'}">💡 排雷口诀：${q.tip}</div>` : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Right Scratchpad -->
+                <div class="lg:col-span-3 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-4 flex flex-col justify-between">
+                  <div class="text-xs font-bold text-slate-400 uppercase">✏️ Apple Pencil 草稿区</div>
+                  <div class="text-xs text-slate-400 text-center">开启书写模式<br>可在此处画图/写笔记</div>
+                </div>
+              </div>
+            </div>
+          `;
+
+        /* ==================== SLIDE 13: 今日通关总结 ==================== */
+        case 12:
+          return `
+            <div class="h-full flex flex-col gap-4 min-h-0">
+              <div class="rounded-3xl p-5 bg-gradient-to-r from-indigo-900 via-violet-900 to-slate-900 text-white flex items-center justify-between shadow-lg">
+                <div>
+                  <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">Mission Complete 🎉</span>
+                  <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">太棒了！今日任务全部通关 ✨</h2>
+                  <p class="text-sm text-indigo-200 mt-1">你今天反应超快，英语其实一点都不难对吧？</p>
+                </div>
+                <div class="text-5xl">🏆</div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
+                <!-- Interactive Checkboxes -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+                  <div>
+                    <div class="text-xs font-bold text-indigo-600 uppercase mb-3">✅ 今日成就徽章（点击点亮）</div>
+                    <div class="space-y-2.5">
+                      ${[
+                        { id: 'a1', text: '🪐 校内太空单元（P52–P54）通关' },
+                        { id: 'a2', text: '🇬🇧 新概念 L73–L74 副词与过去式通关' },
+                        { id: 'a3', text: '👠 新概念 L75–L76 配音与发音通关' },
+                        { id: 'a4', text: '🕵️‍♀️ 抓错游戏 + 语境听写挑战完成' }
+                      ].map(a => `
+                        <button onclick="toggleAchievement('${a.id}')" class="w-full text-left p-3 rounded-xl border-2 transition flex items-center justify-between ${appState.achievements[a.id] ? 'bg-emerald-50 border-emerald-400 text-emerald-800 font-bold' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+                          <span class="text-sm">${a.text}</span>
+                          <span class="text-lg">${appState.achievements[a.id] ? '🌟' : '○'}</span>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Blank Whiteboard for Apple Pencil -->
+                <div class="lg:col-span-7 rounded-2xl border-2 border-dashed border-indigo-200 bg-white p-5 flex flex-col justify-between relative">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-indigo-500 uppercase">✏️ 今日高光 & 错题排雷手写板（Apple Pencil）</span>
+                    <span class="text-xs text-slate-400">写下 2–3 个下节课要复习的词或画个笑脸吧！</span>
+                  </div>
+                  <div class="text-right text-xs text-slate-300">See you next class! ✨</div>
+                </div>
+              </div>
+            </div>
+          `;
+      }
+    }
+
+    /*************************************************************************
+     * 5. DATA & INTERACTIVE HELPERS
+     *************************************************************************/
+    function renderP54Text(lv) {
+      if (lv === 1) {
+        return `
+          <p><strong class="text-sky-700">Mike:</strong> Hey, Chen Jie. What are you reading about?</p>
+          <p><strong class="text-rose-700">Chen Jie:</strong> Mars.</p>
+          <p><strong class="text-indigo-700">Oliver:</strong> Mars? What does it say?</p>
+          <p><strong class="text-rose-700">Chen Jie:</strong> It talks about things on Mars.</p>
+          <p><strong class="text-indigo-700">Oliver:</strong> Wow! Is there <span class="bg-rose-50 text-rose-700 px-1 rounded font-bold">any</span> water on Mars?</p>
+          <p><strong class="text-rose-700">Chen Jie:</strong> Yes, there is. There is <span class="bg-amber-50 text-amber-800 px-1 rounded font-semibold">soil</span> too.</p>
+          <p><strong class="text-indigo-700">Oliver:</strong> Oh! Are there <span class="bg-rose-50 text-rose-700 px-1 rounded font-bold">any</span> <span class="bg-indigo-50 text-indigo-700 px-1 rounded font-semibold">aliens</span>?</p>
+          <p><strong class="text-rose-700">Chen Jie:</strong> I don't think so. They say there aren't any <span class="bg-indigo-50 text-indigo-700 px-1 rounded font-semibold">living things</span>.</p>
+          <p><strong class="text-indigo-700">Oliver:</strong> I see.</p>
+          <p><strong class="text-rose-700">Chen Jie:</strong> Look! This is the <span class="bg-amber-50 text-amber-800 px-1 rounded font-semibold">sunrise</span> on Mars.</p>
+          <p><strong class="text-sky-700">Mike:</strong> <span class="bg-violet-50 text-violet-700 px-1 rounded font-bold">How beautiful!</span> I really want to travel to Mars.</p>
+          <p><strong class="text-rose-700">Chen Jie:</strong> Maybe you can go one day. China put a <span class="bg-indigo-50 text-indigo-700 px-1 rounded font-semibold">rover</span> on Mars. We learn more about the "<span class="text-rose-600 font-semibold">red planet</span>" every year.</p>
+        `;
+      }
+      if (lv === 2) {
+        return `
+          <p><strong class="text-sky-700">Mike:</strong> Hey, Chen Jie. What are you ${cloze('reading about')}?</p>
+          <p><strong class="text-rose-700">Chen Jie:</strong> Mars.</p>
+          <p><strong class="text-indigo-700">Oliver:</strong> Mars? What does it ${cloze('say')}?</p>
+          <p><strong class="text-rose-700">Chen Jie:</strong> It ${cloze('talks about')} things on Mars.</p>
+          <p><strong class="text-indigo-700">Oliver:</strong> Wow! Is there ${cloze('any')} ${cloze('water')} on Mars?</p>
+          <p><strong class="text-rose-700">Chen Jie:</strong> Yes, ${cloze('there is')}. There is ${cloze('soil')} too.</p>
+          <p><strong class="text-indigo-700">Oliver:</strong> Oh! Are there ${cloze('any')} ${cloze('aliens')}?</p>
+          <p><strong class="text-rose-700">Chen Jie:</strong> I don't ${cloze('think so')}. They say there aren't any ${cloze('living things')}.</p>
+          <p><strong class="text-indigo-700">Oliver:</strong> I see.</p>
+          <p><strong class="text-rose-700">Chen Jie:</strong> Look! This is the ${cloze('sunrise')} on Mars.</p>
+          <p><strong class="text-sky-700">Mike:</strong> ${cloze('How beautiful!')} I really want to ${cloze('travel')} to Mars.</p>
+          <p><strong class="text-rose-700">Chen Jie:</strong> Maybe you can go ${cloze('one day')}. China put a ${cloze('rover')} on Mars. We learn more about the "${cloze('red planet')}" every year.</p>
+        `;
+      }
+      return `
+        <p><strong class="text-sky-700">Mike:</strong> Hey, C... W... ${cloze('What are you reading about?')}</p>
+        <p><strong class="text-rose-700">Chen Jie:</strong> ${cloze('Mars.')}</p>
+        <p><strong class="text-indigo-700">Oliver:</strong> M...? W... ${cloze('What does it say?')}</p>
+        <p><strong class="text-rose-700">Chen Jie:</strong> It... ${cloze('It talks about things on Mars.')}</p>
+        <p><strong class="text-indigo-700">Oliver:</strong> Wow! Is... ${cloze('Is there any water on Mars?')}</p>
+        <p><strong class="text-rose-700">Chen Jie:</strong> Yes... ${cloze('Yes, there is. There is soil too.')}</p>
+        <p><strong class="text-indigo-700">Oliver:</strong> Oh! Are... ${cloze('Are there any aliens?')}</p>
+        <p><strong class="text-rose-700">Chen Jie:</strong> I don't... ${cloze("I don't think so. They say there aren't any living things.")}</p>
+        <p><strong class="text-rose-700">Chen Jie:</strong> Look! This... ${cloze('This is the sunrise on Mars.')}</p>
+        <p><strong class="text-sky-700">Mike:</strong> H...! I really... ${cloze('How beautiful! I really want to travel to Mars.')}</p>
+        <p><strong class="text-rose-700">Chen Jie:</strong> Maybe... China... ${cloze('Maybe you can go one day. China put a rover on Mars. We learn more about the "red planet" every year.')}</p>
+      `;
+    }
+
+    function renderL73Beats(lv) {
+      const beats = [
+        {
+          icon: "🗺️", label: "1. 迷路背景",
+          l1: "Last week Mrs. Mills <strong>went</strong> to London. She does not know London very well, and she <strong>lost her way</strong>.",
+          l2: `Last week Mrs. Mills ${cloze('went')} to London. She does not ${cloze('know')} London very well, and she ${cloze('lost her way')}.`,
+          l3: `Last week → London → 不熟 → ${cloze('lost her way')}`
+        },
+        {
+          icon: "🚏", label: "2. 遇到路人",
+          l1: "Suddenly, she <strong>saw</strong> a man near a bus stop. 'I can ask him the way,' she <strong>said to herself</strong>.",
+          l2: `Suddenly, she ${cloze('saw')} a man near a ${cloze('bus stop')}. 'I can ${cloze('ask')} him the way,' she ${cloze('said to herself')}.`,
+          l3: `Suddenly → 看到男人(车站旁) → 暗想问路 ${cloze('said to herself')}`
+        },
+        {
+          icon: "💬", label: "3. 礼貌问路",
+          l1: "'Excuse me,' she <strong>said</strong>. 'Can you <strong>tell me the way to</strong> King Street, please?'",
+          l2: `'Excuse me,' she ${cloze('said')}. 'Can you ${cloze('tell me the way to')} King Street, please?'`,
+          l3: `Excuse me → 请告诉我怎么去国王街 ${cloze('tell me the way to King Street')}`
+        },
+        {
+          icon: "😅", label: "4. 剧情反转",
+          l1: "The man <strong>smiled pleasantly</strong>. He did not <strong>understand</strong> English! He <strong>spoke</strong> German. He was a tourist.",
+          l2: `The man ${cloze('smiled pleasantly')}. He did not ${cloze('understand')} English! He ${cloze('spoke')} German. He was a ${cloze('tourist')}.`,
+          l3: `愉快地笑 → 不懂英语 → 讲德语 → 游客 ${cloze('smiled pleasantly / spoke German')}`
+        },
+        {
+          icon: "🧥", label: "5. 掏出手册",
+          l1: "Then he <strong>put</strong> his hand <strong>into</strong> his pocket, and <strong>took out</strong> a phrasebook.",
+          l2: `Then he ${cloze('put')} his hand ${cloze('into')} his pocket, and ${cloze('took out')} a ${cloze('phrasebook')}.`,
+          l3: `手伸进衣袋 → 掏出常用语手册 ${cloze('put...into... / took out a phrasebook')}`
+        },
+        {
+          icon: "📖", label: "6. 爆笑结局",
+          l1: "He <strong>opened</strong> the book and <strong>found</strong> a phrase. He <strong>read</strong> the phrase <strong>slowly</strong>. 'I am sorry,' he said. 'I do not speak English.'",
+          l2: `He ${cloze('opened')} the book and ${cloze('found')} a phrase. He ${cloze('read')} the phrase ${cloze('slowly')}. 'I am sorry,' he said. 'I do not ${cloze('speak')} English.'`,
+          l3: `翻书 → 找到短语 → 慢慢读 → 对不起我不会说英语 ${cloze('read the phrase slowly')}`
+        }
+      ];
+      return beats.map(b => `
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm text-sm leading-relaxed text-slate-700">
+          <div class="text-xs font-bold text-violet-600 mb-1">${b.icon} ${b.label}</div>
+          <div>${lv === 1 ? b.l1 : lv === 2 ? b.l2 : b.l3}</div>
+        </div>
+      `).join('');
+    }
+
+    const CHARADES_CARDS = [
+      { emoji: "🪒", en: "shave hurriedly", cn: "匆忙地刮胡子" },
+      { emoji: "🍰", en: "eat a cake quickly", cn: "飞快地吃蛋糕" },
+      { emoji: "🥤", en: "drink water thirstily", cn: "口渴地喝水" },
+      { emoji: "🤗", en: "greet warmly", cn: "热情地打招呼" },
+      { emoji: "🐢", en: "walk slowly", cn: "慢慢地走" },
+      { emoji: "💻", en: "work very hard", cn: "非常努力地工作" },
+      { emoji: "🏊", en: "swim very well", cn: "游得非常好" },
+      { emoji: "😊", en: "smile pleasantly", cn: "愉快地微笑" }
+    ];
+
+    const IRREGULAR_VERBS = [
+      { base: "go", past: "went", cn: "去" },
+      { base: "lose", past: "lost", cn: "丢失/迷路" },
+      { base: "see", past: "saw", cn: "看见" },
+      { base: "say", past: "said", cn: "说" },
+      { base: "speak", past: "spoke", cn: "讲(语言)" },
+      { base: "put", past: "put", cn: "放" },
+      { base: "take", past: "took", cn: "拿/带" },
+      { base: "find", past: "found", cn: "找到" },
+      { base: "read", past: "read", cn: "读(/red/)" },
+      { base: "cut", past: "cut", cn: "割/切" },
+      { base: "eat", past: "ate", cn: "吃" },
+      { base: "give", past: "gave", cn: "给" },
+      { base: "drink", past: "drank", cn: "喝" },
+      { base: "meet", past: "met", cn: "遇见" },
+      { base: "swim", past: "swam", cn: "游泳" },
+      { base: "buy", past: "bought", cn: "买" },
+      { base: "have", past: "had", cn: "有" },
+      { base: "wear", past: "wore", cn: "穿/戴" }
+    ];
+
+    const L75_SCRIPT = [
+      { role: "LADY", text: "Do you have <strong>any</strong> shoes <strong>like</strong> these?" },
+      { role: "SHOP", text: "What size?" },
+      { role: "LADY", text: "Size five." },
+      { role: "SHOP", text: "What colour?" },
+      { role: "LADY", text: "Black." },
+      { role: "SHOP", text: "I'm sorry. We don't have <strong>any</strong>." },
+      { role: "LADY", text: "But my sister <strong>bought</strong> this pair last month." },
+      { role: "SHOP", text: "Did she <strong>buy</strong> them here?" },
+      { role: "LADY", text: "No, she <strong>bought</strong> them in the U.S." },
+      { role: "SHOP", text: "We <strong>had</strong> some shoes like those a month <strong>ago</strong>, but we don't have any now." },
+      { role: "LADY", text: "Can you get a pair for me, please?" },
+      { role: "SHOP", text: "I'm afraid that I can't. They were <strong>in fashion</strong> last year and the year before last. But they're not in fashion this year." },
+      { role: "SHOP", text: "These shoes are <strong>in fashion</strong> now." },
+      { role: "LADY", text: "They look very <strong>uncomfortable</strong>." },
+      { role: "SHOP", text: "They <em>are</em> very uncomfortable. But women always wear uncomfortable shoes!" }
+    ];
+
+    const L75_MOODS = [
+      "😴 刚睡醒超困版",
+      "😎 霸道总裁高冷版",
+      "💅 傲娇挑剔贵妇版",
+      "📺 央视新闻播音腔版",
+      "🤫 图书馆悄悄话版"
+    ];
+
+    const L76_ED_VERBS = [
+      { w: "looked", ans: "t" }, { w: "jumped", ans: "t" }, { w: "walked", ans: "t" },
+      { w: "washed", ans: "t" }, { w: "worked", ans: "t" }, { w: "asked", ans: "t" },
+      { w: "typed", ans: "t" }, { w: "watched", ans: "t" }, { w: "talked", ans: "t" },
+      { w: "thanked", ans: "t" }, { w: "dusted", ans: "id" }, { w: "painted", ans: "id" },
+      { w: "waited", ans: "id" }, { w: "wanted", ans: "id" }, { w: "greeted", ans: "id" }
+    ];
+
+    const BUG_WORDS = [
+      { shown: "neibour", isBug: true, correct: "neighbour" },
+      { shown: "satelite", isBug: true, correct: "satellite" },
+      { shown: "pleasently", isBug: true, correct: "pleasantly" },
+      { shown: "uncomfortable", isBug: false, correct: "uncomfortable" },
+      { shown: "thirstyly", isBug: true, correct: "thirstily" },
+      { shown: "bought", isBug: false, correct: "bought" }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: "Is there ______ water on Mars? — No, there isn't ______.",
+        opts: ["A. some; some", "B. any; any", "C. some; any"],
+        ans: 1,
+        tip: "疑问句和否定句统统用 any！"
+      },
+      {
+        q: "This pair of black shoes ______ very fashionable.",
+        opts: ["A. is", "B. are", "C. were"],
+        ans: 0,
+        tip: "a pair of + 复数作主语，谓语看 pair（单数），用 is！"
+      },
+      {
+        q: "They worked very ______ this morning.",
+        opts: ["A. hardly", "B. hard", "C. harderly"],
+        ans: 1,
+        tip: "hard 是同形词，表示“努力地”；hardly 是“几乎不”！"
+      },
+      {
+        q: "My sister ______ this pair of shoes two weeks ago.",
+        opts: ["A. buys", "B. buy", "C. bought"],
+        ans: 2,
+        tip: "看到 时间段 + ago，立刻锁定一般过去时 → bought！"
+      },
+      {
+        q: "Earth looks ______ a big blue marble from outer space.",
+        opts: ["A. like", "B. likes", "C. as"],
+        ans: 0,
+        tip: "look like 表示“看起来像……”，这里的 like 是介词不加 s！"
+      }
+    ];
+
+    /*************************************************************************
+     * 6. INTERACTIVE ACTIONS
+     *************************************************************************/
+    function goToSlide(idx) {
+      if (idx < 0 || idx >= SLIDES_META.length) return;
+      currentSlide = idx;
+      renderSlide();
+    }
+
+    function setP54Level(lv) { appState.p54Level = lv; renderSlide(); }
+    function setL73Level(lv) { appState.l73Level = lv; renderSlide(); }
+    function toggleL74Answers() { appState.l74ShowAnswers = !appState.l74ShowAnswers; renderSlide(); }
+
+    function drawCharadesCard() {
+      let next = Math.floor(Math.random() * CHARADES_CARDS.length);
+      if (next === appState.charadesIdx) next = (next + 1) % CHARADES_CARDS.length;
+      appState.charadesIdx = next;
+      clearInterval(appState.charadesInterval);
+      appState.charadesTimer = 30;
+      renderSlide();
+    }
+    function toggleCharadesCn() { appState.charadesShowCn = !appState.charadesShowCn; renderSlide(); }
+    function startCharadesTimer() {
+      clearInterval(appState.charadesInterval);
+      appState.charadesTimer = 30;
+      renderSlide();
+      appState.charadesInterval = setInterval(() => {
+        appState.charadesTimer--;
+        if (appState.charadesTimer <= 0) {
+          clearInterval(appState.charadesInterval);
+          showToast("⏰ 时间到！猜出来了吗？");
+        }
+        if (currentSlide === 5) renderSlide();
+      }, 1000);
+    }
+
+    function flipVerb(base) { appState.verbFlipped[base] = !appState.verbFlipped[base]; renderSlide(); }
+    function markVerbMastered(base) { appState.verbMastered[base] = !appState.verbMastered[base]; renderSlide(); }
+    function toggleVerbFilter() { appState.verbFilterUnmastered = !appState.verbFilterUnmastered; renderSlide(); }
+    function resetVerbs() { appState.verbFlipped = {}; renderSlide(); }
+
+    function pickL75Mood() {
+      appState.l75Mood = L75_MOODS[Math.floor(Math.random() * L75_MOODS.length)];
+      renderSlide();
+    }
+
+    function pickEd(w, val) { appState.edAnswers[w] = val; renderSlide(); }
+    function resetEdSorter() { appState.edAnswers = {}; renderSlide(); }
+
+    function revealBug(i) { appState.bugRevealed[i] = true; renderSlide(); }
+    function toggleDictationAns() { appState.dictationShowAns = !appState.dictationShowAns; renderSlide(); }
+    function selectQuiz(qi, oi) { appState.quizSelected[qi] = oi; renderSlide(); }
+    function toggleAchievement(id) { appState.achievements[id] = !appState.achievements[id]; renderSlide(); }
+
+    function bindSlideEvents() { /* All slide buttons use clean inline handlers */ }
+
+    /*************************************************************************
+     * 7. NAVIGATION, DRAWER & KEYBOARD SHORTCUTS
+     *************************************************************************/
+    document.getElementById('btn-prev').addEventListener('click', () => goToSlide(currentSlide - 1));
+    document.getElementById('btn-next').addEventListener('click', () => goToSlide(currentSlide + 1));
+
+    const drawerOverlay = document.getElementById('drawer-overlay');
+    document.getElementById('btn-drawer').addEventListener('click', () => drawerOverlay.classList.remove('hidden'));
+    document.getElementById('btn-close-drawer').addEventListener('click', () => drawerOverlay.classList.add('hidden'));
+    document.getElementById('drawer-backdrop').addEventListener('click', () => drawerOverlay.classList.add('hidden'));
+
+    function renderDrawer() {
+      const list = document.getElementById('drawer-list');
+      list.innerHTML = SLIDES_META.map((s, i) => `
+        <button onclick="goToSlide(${i}); document.getElementById('drawer-overlay').classList.add('hidden')" class="w-full text-left px-3 py-2.5 rounded-xl transition flex items-center justify-between gap-2 ${i === currentSlide ? 'bg-indigo-600 text-white font-bold' : 'bg-white/5 hover:bg-white/10 text-slate-300'}">
+          <div class="truncate text-xs sm:text-sm"><span class="opacity-60 mr-1.5">${i + 1}.</span>${s.title}</div>
+          <span class="shrink-0 text-[10px] px-2 py-0.5 rounded-full ${i === currentSlide ? 'bg-white/20 text-white' : 'bg-white/10 text-slate-400'}">${s.tag}</span>
+        </button>
+      `).join('');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') goToSlide(currentSlide + 1);
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') goToSlide(currentSlide - 1);
+    });
+
+    // Init on load
+    window.addEventListener('load', () => {
+      renderSlide();
+      setTimeout(resizeCanvas, 50);
+    });
+  </script>
+</body>
+</html>
